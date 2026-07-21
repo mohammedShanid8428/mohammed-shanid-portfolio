@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { personal, education } from '../data'
 import SectionHeading from '../components/ui/SectionHeading'
-import { GraduationCap, MapPin, Mail, Phone } from 'lucide-react'
+import { GraduationCap, MapPin, Mail, Phone, CheckCircle2 } from 'lucide-react'
 
-/* ─── reveal hook: fires once when element enters viewport ─── */
 function useReveal(threshold = 0.1) {
   const ref = useRef(null)
   const [visible, setVisible] = useState(false)
@@ -12,10 +11,7 @@ function useReveal(threshold = 0.1) {
     if (!el) return
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true)
-          observer.disconnect()
-        }
+        if (entry.isIntersecting) { setVisible(true); observer.disconnect() }
       },
       { threshold }
     )
@@ -25,39 +21,28 @@ function useReveal(threshold = 0.1) {
   return [ref, visible]
 }
 
-/* ─── counter hook: counts from 0 to target once triggered ─── */
 function useCounter(target, duration = 1200, trigger = false) {
   const [count, setCount] = useState(0)
   const started = useRef(false)
-
   useEffect(() => {
     if (!trigger || started.current) return
-    // targets like "1+", "5+", "∞", "2" — extract numeric part
     const numeric = parseInt(target, 10)
-    if (isNaN(numeric)) {
-      setCount(target) // non-numeric (∞, emoji) — just show as-is
-      started.current = true
-      return
-    }
+    if (isNaN(numeric)) { setCount(target); started.current = true; return }
     started.current = true
     const steps = 30
     const interval = duration / steps
     let step = 0
     const timer = setInterval(() => {
       step++
-      const progress = step / steps
-      // ease-out: fast start, slow end
-      const eased = 1 - Math.pow(1 - progress, 3)
+      const eased = 1 - Math.pow(1 - step / steps, 3)
       setCount(Math.round(eased * numeric))
       if (step >= steps) clearInterval(timer)
     }, interval)
     return () => clearInterval(timer)
   }, [trigger, target, duration])
-
   return count
 }
 
-/* ─── individual stat card with its own counter ─── */
 function StatCard({ num, label, sub, trigger, delay }) {
   const count = useCounter(num, 1000, trigger)
   const suffix = typeof num === 'string' && num.endsWith('+') ? '+' : ''
@@ -75,7 +60,7 @@ function StatCard({ num, label, sub, trigger, delay }) {
     >
       <p className="font-display text-3xl font-bold text-accent leading-none">{display}</p>
       <p className="text-foreground-dim text-xs font-semibold mt-2 leading-tight">{label}</p>
-      <p className="text-muted text-xs font-mono mt-0.5 opacity-60">{sub}</p>
+      <p className="text-muted-light text-xs font-mono mt-0.5 opacity-60">{sub}</p>
     </div>
   )
 }
@@ -83,7 +68,6 @@ function StatCard({ num, label, sub, trigger, delay }) {
 export default function About() {
   const [sectionRef, visible] = useReveal(0.1)
 
-  /* stagger helper — returns inline transition style */
   const fadeStyle = (delayS) => ({
     opacity: visible ? 1 : 0,
     transform: visible ? 'translateY(0)' : 'translateY(28px)',
@@ -91,29 +75,31 @@ export default function About() {
   })
 
   const stats = [
-    { num: '1+', label: 'Year Experience',  sub: 'production env' },
-    { num: '2',  label: 'Companies',         sub: 'worked at'     },
-    { num: '5+', label: 'Projects Shipped',  sub: 'end-to-end'    },
-    { num: '∞',  label: 'Coffee Consumed',   sub: '☕'            },
+    { num: '1+',  label: 'Year Experience',    sub: 'production environment'   },
+    { num: '2',   label: 'Companies',           sub: 'professional experience' },
+    { num: '20+', label: 'Projects Built',      sub: 'MERN & frontend'         },
+    { num: '4',   label: 'Production Projects', sub: 'client & personal'       },
+  ]
+
+  /* What I bring — scannable bullets replacing long bio para */
+  const pillars = [
+    'Backend-first thinking — APIs designed for reliability before UI is wired',
+    'Real-time systems using Socket.io with dynamic delivery states',
+    'Secure auth flows: JWT + refresh tokens + OTP + face verification',
+    'Production deployments on AWS S3, DigitalOcean, Vercel, and Render',
   ]
 
   return (
     <section id="about" ref={sectionRef} className="py-24 px-6">
       <style>{`
-        /* ── stat card hover ── */
         .stat-card {
-          position: relative;
-          overflow: hidden;
-          cursor: default;
+          position: relative; overflow: hidden; cursor: default;
         }
         .stat-card::before {
           content: '';
-          position: absolute;
-          inset: 0;
+          position: absolute; inset: 0;
           background: radial-gradient(circle at 50% 0%, rgba(100,255,218,0.08) 0%, transparent 70%);
-          opacity: 0;
-          transition: opacity 0.3s ease;
-          pointer-events: none;
+          opacity: 0; transition: opacity 0.3s ease; pointer-events: none;
         }
         .stat-card:hover {
           transform: translateY(-3px) !important;
@@ -121,35 +107,17 @@ export default function About() {
           transition: border-color 0.25s ease, transform 0.25s ease !important;
         }
         .stat-card:hover::before { opacity: 1; }
-
-        /* ── education card hover ── */
-        .edu-card {
-          transition: border-color 0.25s ease, transform 0.25s ease;
-        }
-        .edu-card:hover {
-          transform: translateY(-2px);
-          border-color: var(--teal-border) !important;
-        }
-
-        /* ── contact pill hover ── */
-        .contact-pill {
-          transition: border-color 0.2s ease, color 0.2s ease;
-        }
-        .contact-pill:hover {
-          border-color: var(--teal-border) !important;
-          color: var(--teal) !important;
-        }
-
-        /* ── cursor blink ── */
+        .edu-card { transition: border-color 0.25s ease, transform 0.25s ease; }
+        .edu-card:hover { transform: translateY(-2px); border-color: var(--teal-border) !important; }
+        .contact-pill { transition: border-color 0.2s ease, color 0.2s ease; }
+        .contact-pill:hover { border-color: var(--teal-border) !important; color: var(--teal) !important; }
+        .pillar-item { transition: border-color 0.2s ease, background 0.2s ease; }
+        .pillar-item:hover { border-color: rgba(100,255,218,0.2) !important; background: rgba(100,255,218,0.03) !important; }
         @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
         .cursor-blink {
-          display: inline-block;
-          width: 8px; height: 14px;
-          background: var(--teal);
-          border-radius: 1px;
-          margin-left: 3px;
-          vertical-align: middle;
-          animation: blink 1.1s step-end infinite;
+          display: inline-block; width: 8px; height: 14px;
+          background: var(--teal); border-radius: 1px; margin-left: 3px;
+          vertical-align: middle; animation: blink 1.1s step-end infinite;
         }
       `}</style>
 
@@ -160,18 +128,38 @@ export default function About() {
           <SectionHeading
             eyebrow="01 · About"
             title="Who I Am"
-            subtitle="A full-stack developer who cares equally about the quality of the API and the quality of the UI."
+            subtitle="Full-stack developer who cares equally about the quality of the API and the quality of the UI."
           />
         </div>
 
-        {/* ── Bio ── */}
-        <div style={fadeStyle(0.15)} className="mb-10 space-y-4 max-w-3xl">
-          <p className="text-foreground-dim leading-relaxed text-base">
-            {personal.bio}
+        {/* ── Bio — concise ── */}
+        <div style={fadeStyle(0.15)} className="mb-8 max-w-3xl">
+          <p className="text-foreground-dim leading-relaxed text-base mb-4">
+            MERN Stack Developer with 1+ year of experience building production-ready web applications
+            using React, Node.js, Express.js, and MongoDB. Previously worked at{' '}
+            <span style={{ color: 'var(--teal)' }}>Eaarth Studios</span>, developing scalable
+            enterprise features and secure backend systems for production use.
           </p>
-          <p className="text-foreground-dim leading-relaxed text-base">
-            {personal.bio2}
-          </p>
+        </div>
+
+        {/* ── Pillars ── */}
+        <div style={fadeStyle(0.22)} className="mb-10 max-w-3xl">
+          <ul className="space-y-2">
+            {pillars.map((p, i) => (
+              <li
+                key={i}
+                className="pillar-item flex items-start gap-3 px-3 py-2.5 rounded-lg border"
+                style={{ borderColor: 'rgba(255,255,255,0.06)', background: 'transparent' }}
+              >
+                <CheckCircle2
+                  size={13}
+                  className="flex-shrink-0 mt-0.5"
+                  style={{ color: 'var(--teal)' }}
+                />
+                <span className="text-sm leading-relaxed" style={{ color: 'var(--slate)' }}>{p}</span>
+              </li>
+            ))}
+          </ul>
         </div>
 
         {/* ── Bottom row: education + stats ── */}
@@ -180,13 +168,13 @@ export default function About() {
           {/* Education card */}
           <div
             className="edu-card bg-surface border border-surface-2 rounded-xl p-6"
-            style={fadeStyle(0.25)}
+            style={fadeStyle(0.3)}
           >
-            <div className="flex items-start gap-6">
+            <div className="flex flex-col items-start gap-3 sm:flex-row sm:gap-6">
               <div className="w-10 h-10 rounded-lg bg-accent-dim border border-accent-border flex items-center justify-center flex-shrink-0">
                 <GraduationCap size={18} className="text-accent" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="font-mono text-accent text-md mb-2 tracking-widest uppercase">Education</p>
                 {education.map((edu, i) => (
                   <div key={i}>
@@ -204,7 +192,7 @@ export default function About() {
             </div>
           </div>
 
-          {/* Stats grid — each card staggers independently */}
+          {/* Stats grid */}
           <div className="grid grid-cols-2 gap-3 mb-6 md:mb-0">
             {stats.map(({ num, label, sub }, i) => (
               <StatCard
@@ -221,10 +209,7 @@ export default function About() {
         </div>
 
         {/* ── Contact pills ── */}
-        <div
-          className="flex flex-wrap gap-3 mt-6 mb-12"
-          style={fadeStyle(0.55)}
-        >
+        <div className="flex flex-wrap gap-3 mt-6 mb-12" style={fadeStyle(0.55)}>
           <ContactPill icon={<Mail  size={13} />}  value={personal.email}    href={`mailto:${personal.email}`} />
           <ContactPill icon={<Phone size={13} />}  value={personal.phone}    href={`tel:${personal.phone}`} />
           <ContactPill icon={<MapPin size={13} />} value={personal.location} />
@@ -235,20 +220,19 @@ export default function About() {
   )
 }
 
-/* ─── ContactPill ─── */
 function ContactPill({ icon, value, href }) {
   const inner = (
     <span
-      className="contact-pill inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-mono"
+      className="contact-pill inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-mono max-w-full"
       style={{
-        background:   'var(--navy-light)',
-        borderColor:  'rgba(255,255,255,0.08)',
-        color:        'var(--slate-light)',
+        background:  'var(--navy-light)',
+        borderColor: 'rgba(255,255,255,0.08)',
+        color:       'var(--slate-light)',
       }}
     >
-      <span className="text-accent">{icon}</span>
-      {value}
+      <span className="text-accent flex-shrink-0">{icon}</span>
+      <span className="break-words" style={{ wordBreak: 'break-word' }}>{value}</span>
     </span>
   )
-  return href ? <a href={href}>{inner}</a> : inner
+  return href ? <a href={href} className="max-w-full">{inner}</a> : inner
 }

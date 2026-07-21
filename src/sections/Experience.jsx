@@ -45,7 +45,7 @@ export default function Experience() {
   const [sectionRef, visible] = useReveal(0.05)
 
   return (
-    <section id="experience" ref={sectionRef} className="py-24 px-6">
+    <section id="experience" ref={sectionRef} className="py-24 px-4 sm:px-6">
       <style>{`
         /* ── card inner hover ── */
         .job-card-inner {
@@ -97,7 +97,7 @@ export default function Experience() {
           <SectionHeading
             eyebrow="02 · Experience"
             title="Where I've Worked"
-            subtitle="Production environments that shaped how I think about scalable, maintainable software."
+            subtitle="Building scalable, production-ready applications across startups with a focus on clean architecture and user experience."
           />
         </div>
 
@@ -111,7 +111,7 @@ export default function Experience() {
             {experience.map((job, i) => (
               <div
                 key={i}
-                className="relative flex gap-6 pl-12"
+                className="relative flex gap-4 sm:gap-6 pl-8 sm:pl-12"
                 style={{
                   opacity:    visible ? 1 : 0,
                   transform:  visible ? 'translateX(0)' : 'translateX(-24px)',
@@ -120,7 +120,7 @@ export default function Experience() {
               >
                 {/* ── Timeline dot ── */}
                 <div
-                  className="timeline-dot absolute left-[11px] top-6 w-2.5 h-2.5 rounded-full z-10 flex-shrink-0"
+                  className="timeline-dot absolute left-[11px] top-6 w-3 h-3 rounded-full z-10 flex-shrink-0"
                   style={{
                     background:  visible ? 'var(--teal)' : 'transparent',
                     boxShadow:   '0 0 0 3px rgba(100,255,218,0.12)',
@@ -130,25 +130,25 @@ export default function Experience() {
                 />
 
                 {/* ── Card ── */}
-                <div className="job-card-inner relative w-full bg-surface border border-surface-2 rounded-xl p-6 overflow-hidden">
+                <div className="job-card-inner relative w-full bg-surface border border-surface-2 rounded-xl p-4 sm:p-6 overflow-hidden">
 
                   {/* Header row */}
                   <div className="flex flex-wrap items-start justify-between gap-3 mb-1">
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
                       <div
                         className="w-9 h-9 rounded-lg border flex items-center justify-center flex-shrink-0"
                         style={{ background: 'var(--navy-light)', borderColor: 'rgba(100,255,218,0.2)' }}
                       >
                         <Briefcase size={14} style={{ color: 'var(--teal)' }} />
                       </div>
-                      <div>
+                      <div className="min-w-0">
                         <h3
-                          className="font-display font-semibold text-base leading-tight"
+                          className="font-display font-semibold text-base leading-tight truncate"
                           style={{ color: 'var(--white-ish)' }}
                         >
                           {job.company}
                         </h3>
-                        <p className="font-mono text-xs mt-0.5" style={{ color: 'var(--teal)' }}>
+                        <p className="font-mono text-xs mt-0.5 truncate" style={{ color: 'var(--teal)' }}>
                           {job.role}
                         </p>
                       </div>

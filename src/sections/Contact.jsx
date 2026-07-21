@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { personal } from '../data'
 import SectionHeading from '../components/ui/SectionHeading'
-import { Mail, Phone, MapPin, Download, Send, Clock, MessageSquare, CheckCircle2 } from 'lucide-react'
+import { Mail, Phone, MapPin, Download, Send, Clock, MessageSquare, CheckCircle2, Briefcase, Globe, Monitor } from 'lucide-react'
 import { FaGithub, FaLinkedinIn } from 'react-icons/fa'
 
-/* ─── reveal hook: returns [ref, visible] ─── */
 function useReveal(threshold = 0.08) {
   const ref = useRef(null)
   const [visible, setVisible] = useState(false)
@@ -13,10 +12,7 @@ function useReveal(threshold = 0.08) {
     if (!el) return
     const obs = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true)
-          obs.disconnect()
-        }
+        if (entry.isIntersecting) { setVisible(true); obs.disconnect() }
       },
       { threshold }
     )
@@ -26,7 +22,6 @@ function useReveal(threshold = 0.08) {
   return [ref, visible]
 }
 
-/* ─── fade style helper ─── */
 const fadeStyle = (visible, delay) => ({
   opacity:    visible ? 1 : 0,
   transform:  visible ? 'translateY(0)' : 'translateY(24px)',
@@ -37,38 +32,37 @@ export default function Contact() {
   const [sectionRef, visible] = useReveal()
 
   const infoCards = [
-    { icon: <Clock size={14} />,        label: 'Response',  value: '< 24 hours'      },
+    { icon: <Clock size={14} />,         label: 'Response',  value: '< 24 hours'      },
     { icon: <MessageSquare size={14} />, label: 'Preferred', value: 'Email / LinkedIn' },
     { icon: <CheckCircle2 size={14} />,  label: 'Status',    value: 'Available now'   },
+  ]
+
+  const availableFor = [
+    { icon: <Briefcase size={12} />, label: 'Full-Time Roles' },
+    { icon: <Monitor   size={12} />, label: 'Remote Work'     },
+    // { icon: <Globe     size={12} />, label: 'Dubai Relocation' },
+    { icon: <Send      size={12} />, label: 'Freelance Projects' },
   ]
 
   return (
     <section id="contact" ref={sectionRef} className="py-24 px-6">
       <style>{`
-        /* ── contact row hover ── */
-        .contact-row {
-          transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
-        }
+        .contact-row { transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease; }
         .contact-row:hover {
           border-color: rgba(100,255,218,0.2) !important;
           background: rgba(100,255,218,0.04) !important;
           transform: translateY(-1px);
         }
         .contact-row:hover .contact-row-value { color: var(--teal) !important; }
-        .contact-row:hover .contact-row-icon  {
+        .contact-row:hover .contact-row-icon {
           background: rgba(100,255,218,0.12) !important;
           border-color: rgba(100,255,218,0.25) !important;
         }
-
-        /* ── contact-row-value transition ── */
         .contact-row-value { transition: color 0.2s ease; }
         .contact-row-icon  { transition: background 0.2s ease, border-color 0.2s ease; }
-
-        /* ── social button hover ── */
         .social-btn {
           transition: border-color 0.2s ease, color 0.2s ease,
-                      background 0.2s ease, transform 0.2s ease,
-                      box-shadow 0.2s ease;
+                      background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
         }
         .social-btn:hover {
           border-color: rgba(100,255,218,0.25) !important;
@@ -77,47 +71,28 @@ export default function Contact() {
           transform: translateY(-2px);
           box-shadow: 0 8px 20px rgba(100,255,218,0.08);
         }
-
-        /* ── CTA row hover ── */
-        .cta-row {
-          transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
-        }
+        .cta-row { transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease; }
         .cta-row:hover {
           border-color: rgba(255,255,255,0.18) !important;
           color: var(--white-ish) !important;
           transform: translateX(3px);
         }
-
-        /* ── email button glow ── */
-        .email-btn {
-          transition: box-shadow 0.25s ease, transform 0.2s ease;
-        }
-        .email-btn:hover {
-          box-shadow: 0 0 32px rgba(100,255,218,0.28);
-          transform: translateY(-1px);
-        }
-
-        /* ── resume button ── */
-        .resume-btn {
-          transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
-        }
+        .email-btn { transition: box-shadow 0.25s ease, transform 0.2s ease; }
+        .email-btn:hover { box-shadow: 0 0 32px rgba(100,255,218,0.28); transform: translateY(-1px); }
+        .resume-btn { transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease; }
         .resume-btn:hover {
           background: rgba(100,255,218,0.14) !important;
           box-shadow: inset 0 0 0 1px rgba(100,255,218,0.3);
           transform: translateY(-1px);
         }
-
-        /* ── info card hover ── */
-        .info-card {
-          transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
-        }
+        .info-card { transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease; }
         .info-card:hover {
           border-color: rgba(100,255,218,0.12) !important;
           transform: translateY(-2px);
           box-shadow: 0 8px 20px rgba(0,0,0,0.2);
         }
-
-        /* ── availability pulse ── */
+        .avail-type { transition: border-color 0.2s ease, background 0.2s ease; }
+        .avail-type:hover { border-color: rgba(100,255,218,0.25) !important; background: rgba(100,255,218,0.06) !important; }
         @keyframes pulse-ring {
           0%   { box-shadow: 0 0 0 0 rgba(100,255,218,0.4); }
           70%  { box-shadow: 0 0 0 6px rgba(100,255,218,0); }
@@ -128,20 +103,13 @@ export default function Contact() {
 
       <div className="max-w-3xl mx-auto">
 
-        {/* ── Heading + availability badge ── */}
+        {/* ── Heading ── */}
         <div style={fadeStyle(visible, 0.05)}>
           <div
             className="inline-flex items-center gap-2 mb-5 px-3 py-1.5 rounded-full border text-xs font-mono"
-            style={{
-              background:  'rgba(100,255,218,0.06)',
-              borderColor: 'rgba(100,255,218,0.18)',
-              color:       'var(--teal)',
-            }}
+            style={{ background: 'rgba(100,255,218,0.06)', borderColor: 'rgba(100,255,218,0.18)', color: 'var(--teal)' }}
           >
-            <span
-              className="avail-dot w-2 h-2 rounded-full flex-shrink-0"
-              style={{ background: 'var(--teal)' }}
-            />
+            <span className="avail-dot w-2 h-2 rounded-full flex-shrink-0" style={{ background: 'var(--teal)' }} />
             Available for Opportunities
           </div>
           <SectionHeading
@@ -151,8 +119,8 @@ export default function Contact() {
           />
         </div>
 
-        {/* ── Quick info cards — staggered ── */}
-        <div className="grid grid-cols-3 gap-3 mb-8">
+        {/* ── Quick info cards ── */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
           {infoCards.map(({ icon, label, value }, i) => (
             <div
               key={label}
@@ -167,7 +135,24 @@ export default function Contact() {
             >
               <div className="flex justify-center mb-1.5" style={{ color: 'var(--teal)' }}>{icon}</div>
               <p className="text-xs font-mono mb-0.5" style={{ color: 'var(--slate-dark)' }}>{label}</p>
-              <p className="text-xs font-semibold"     style={{ color: 'var(--slate-light)' }}>{value}</p>
+              <p className="text-xs font-semibold" style={{ color: 'var(--slate-light)' }}>{value}</p>
+            </div>
+          ))}
+        </div>
+
+        {/* ── Available for ── */}
+        <div
+          className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-8"
+          style={fadeStyle(visible, 0.28)}
+        >
+          {availableFor.map(({ icon, label }) => (
+            <div
+              key={label}
+              className="avail-type flex items-center gap-2 px-3 py-2 rounded-lg border text-xs font-mono"
+              style={{ borderColor: 'rgba(255,255,255,0.07)', background: 'var(--navy-light)', color: 'var(--slate)' }}
+            >
+              <span style={{ color: 'var(--teal)' }}>{icon}</span>
+              {label}
             </div>
           ))}
         </div>
@@ -182,7 +167,6 @@ export default function Contact() {
               my inbox is always open.
             </p>
 
-            {/* Contact rows — each slides in */}
             {[
               {
                 href: `mailto:${personal.email}`,
@@ -199,7 +183,9 @@ export default function Contact() {
                 delay: 0.43,
               },
             ].map(({ href, icon, label, value, delay }) => (
-              <a key={label} href={href}
+              <a
+                key={label}
+                href={href}
                 style={{
                   display:    'block',
                   opacity:    visible ? 1 : 0,
@@ -211,7 +197,6 @@ export default function Contact() {
               </a>
             ))}
 
-            {/* Location */}
             <div
               style={{
                 opacity:    visible ? 1 : 0,
@@ -249,8 +234,7 @@ export default function Contact() {
                 className="social-btn flex items-center gap-2.5 px-5 py-3 rounded-xl border text-sm font-mono flex-1 justify-center"
                 style={{ borderColor: 'rgba(255,255,255,0.1)', color: 'var(--slate-light)', background: 'var(--navy-light)' }}
               >
-                <FaGithub size={18} />
-                GitHub
+                <FaGithub size={18} /> GitHub
               </a>
               <a
                 href={personal.linkedin}
@@ -259,8 +243,7 @@ export default function Contact() {
                 className="social-btn flex items-center gap-2.5 px-5 py-3 rounded-xl border text-sm font-mono flex-1 justify-center"
                 style={{ borderColor: 'rgba(255,255,255,0.1)', color: 'var(--slate-light)', background: 'var(--navy-light)' }}
               >
-                <FaLinkedinIn size={18} />
-                LinkedIn
+                <FaLinkedinIn size={18} /> LinkedIn
               </a>
             </div>
           </div>
@@ -276,36 +259,26 @@ export default function Contact() {
               transition:  `opacity 0.6s ease 0.35s, transform 0.6s ease 0.35s`,
             }}
           >
-            <p
-              className="font-mono text-xs tracking-widest uppercase mb-5"
-              style={{ color: 'var(--teal)' }}
-            >
+            <p className="font-mono text-xs tracking-widest uppercase mb-5" style={{ color: 'var(--teal)' }}>
               Get In Touch
             </p>
 
-            {/* Resume download */}
             <a
               href="/Mohammed_Shanid_T_FlowCV_Resume_2026-06-11.pdf"
               download
               className="resume-btn flex items-center gap-3 w-full py-3.5 px-5 rounded-lg border text-sm font-mono font-semibold mb-4"
-              style={{
-                borderColor: 'var(--teal-border)',
-                background:  'rgba(100,255,218,0.07)',
-                color:       'var(--teal)',
-              }}
+              style={{ borderColor: 'var(--teal-border)', background: 'rgba(100,255,218,0.07)', color: 'var(--teal)' }}
             >
               <Download size={16} />
               Download Resume
               <span className="ml-auto text-xs opacity-50">PDF</span>
             </a>
 
-            {/* CTA rows */}
             <div className="space-y-2 mb-5">
-              <CTARow icon={<FaGithub size={14} />}     label="GitHub"   href={personal.github}   external />
-              <CTARow icon={<FaLinkedinIn size={14} />}  label="LinkedIn" href={personal.linkedin} external />
+              <CTARow icon={<FaGithub size={14} />}    label="GitHub"   href={personal.github}   external />
+              <CTARow icon={<FaLinkedinIn size={14} />} label="LinkedIn" href={personal.linkedin} external />
             </div>
 
-            {/* Open email client */}
             <a
               href={`mailto:${personal.email}?subject=Let's work together&body=Hi Shanid,%0D%0A%0D%0AI'd like to discuss...`}
               className="email-btn flex items-center justify-center gap-2 w-full py-3.5 rounded-lg font-semibold text-sm mt-auto"
@@ -315,15 +288,11 @@ export default function Contact() {
               Open Email Client
             </a>
 
-            {/* Availability */}
             <div
               className="mt-5 pt-4 flex items-center gap-2.5"
               style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}
             >
-              <span
-                className="avail-dot w-2 h-2 rounded-full flex-shrink-0"
-                style={{ background: 'var(--teal)' }}
-              />
+              <span className="avail-dot w-2 h-2 rounded-full flex-shrink-0" style={{ background: 'var(--teal)' }} />
               <span className="text-xs font-mono" style={{ color: 'var(--slate)' }}>
                 Currently available for new opportunities
               </span>
@@ -345,7 +314,6 @@ export default function Contact() {
   )
 }
 
-/* ── Reusable contact row ── */
 function ContactRow({ icon, label, value }) {
   return (
     <div
@@ -354,17 +322,16 @@ function ContactRow({ icon, label, value }) {
     >
       <div
         className="contact-row-icon w-9 h-9 rounded-lg border flex items-center justify-center flex-shrink-0"
-        style={{
-          background:  'rgba(100,255,218,0.07)',
-          borderColor: 'rgba(100,255,218,0.15)',
-          color:       'var(--teal)',
-        }}
+        style={{ background: 'rgba(100,255,218,0.07)', borderColor: 'rgba(100,255,218,0.15)', color: 'var(--teal)' }}
       >
         {icon}
       </div>
-      <div>
+      <div className="min-w-0 flex-1">
         <p className="text-xs font-mono mb-0.5" style={{ color: 'var(--slate-dark)' }}>{label}</p>
-        <div className="contact-row-value text-sm" style={{ color: 'var(--slate-light)' }}>
+        <div
+          className="contact-row-value text-sm break-words"
+          style={{ color: 'var(--slate-light)', wordBreak: 'break-word' }}
+        >
           {value}
         </div>
       </div>
@@ -372,7 +339,6 @@ function ContactRow({ icon, label, value }) {
   )
 }
 
-/* ── CTA link row ── */
 function CTARow({ icon, label, href, external }) {
   return (
     <a

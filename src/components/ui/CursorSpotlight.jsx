@@ -10,6 +10,16 @@ export default function CursorSpotlight() {
   const my = useRef(0)
 
   useEffect(() => {
+    // ── Defense-in-depth: never run on touch/coarse-pointer devices,
+    //    even if this component gets mounted without an isDesktop
+    //    gate somewhere else. matchMedia('(pointer: coarse)') is more
+    //    reliable than a width check — it catches touch laptops and
+    //    tablets in landscape that would otherwise pass a >=1024 test.
+    const isTouchDevice =
+      typeof window !== 'undefined' &&
+      (window.matchMedia?.('(pointer: coarse)').matches || 'ontouchstart' in window)
+    if (isTouchDevice) return
+
     // Inject styles
     const style = document.createElement('style')
     style.id = 'cursor-spotlight-styles'
@@ -79,7 +89,10 @@ export default function CursorSpotlight() {
       ring.style.borderColor = 'rgba(100,255,218,0.5)'
     }
 
-    document.addEventListener('mousemove', onMove)
+    // passive: true — this listener never calls preventDefault(), so
+    // telling the browser that up front lets it optimize scroll/touch
+    // handling instead of waiting to see if we block the event.
+    document.addEventListener('mousemove', onMove, { passive: true })
 
     // Attach to all current + future interactive elements
     const attachHovers = () => {

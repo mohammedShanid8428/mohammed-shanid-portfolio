@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react'
 import { personal } from '../../data'
-import { Code2, Link, Mail, MapPin, Download } from 'lucide-react'
+import { Mail, MapPin, Download } from 'lucide-react'
+import { FaGithub, FaLinkedinIn } from 'react-icons/fa'
+import { NAV_ITEMS, RESUME_PATH } from './Navbar'
 
 export default function LeftPanel() {
   const [active,  setActive]  = useState('about')
@@ -12,21 +14,26 @@ export default function LeftPanel() {
     return () => clearTimeout(t)
   }, [])
 
-  /* active section tracker */
+  /* active section tracker — IntersectionObserver instead of a scroll
+     loop calling getBoundingClientRect() on every tick. Same rootMargin
+     approach as Navbar.jsx so both stay in sync and highlight the same
+     section at the same scroll position. */
   useEffect(() => {
-    const ids = ['about', 'experience', 'projects', 'skills', 'contact']
-    const handler = () => {
-      let current = ids[0]
-      for (const id of ids) {
-        const el = document.getElementById(id)
-        if (!el) continue
-        if (el.getBoundingClientRect().top <= window.innerHeight * 0.4) current = id
-      }
-      setActive(current)
-    }
-    window.addEventListener('scroll', handler, { passive: true })
-    handler()
-    return () => window.removeEventListener('scroll', handler)
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActive(entry.target.id)
+        })
+      },
+      { rootMargin: '-40% 0px -55% 0px', threshold: 0 }
+    )
+
+    const els = NAV_ITEMS
+      .map(({ id }) => document.getElementById(id))
+      .filter(Boolean)
+
+    els.forEach((el) => observer.observe(el))
+    return () => observer.disconnect()
   }, [])
 
   const scrollTo = (id) => {
@@ -34,14 +41,6 @@ export default function LeftPanel() {
     if (!el) return
     window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 80, behavior: 'smooth' })
   }
-
-  const navItems = [
-    { id: 'about',      label: 'About',      num: '01' },
-    { id: 'experience', label: 'Experience', num: '02' },
-    { id: 'projects',   label: 'Projects',   num: '03' },
-    { id: 'skills',     label: 'Skills',     num: '04' },
-    { id: 'contact',    label: 'Contact',    num: '05' },
-  ]
 
   return (
     <>
@@ -142,14 +141,15 @@ export default function LeftPanel() {
           </div>
         </div>
 
-        {/* ── Nav ── */}
+        {/* ── Nav — same NAV_ITEMS as Navbar.jsx, no duplicate list ── */}
         <nav className="hidden lg:flex flex-col gap-0.5">
-          {navItems.map(({ id, label, num }, i) => {
+          {NAV_ITEMS.map(({ id, label, num }, i) => {
             const isActive = active === id
             return (
               <button
                 key={id}
                 onClick={() => scrollTo(id)}
+                aria-current={isActive ? 'page' : undefined}
                 className="lp-nav-btn flex items-center gap-4 py-2 text-left"
                 style={{
                   opacity:   visible ? 1 : 0,
@@ -202,9 +202,9 @@ export default function LeftPanel() {
           {/* Social icons */}
           <div className="flex items-center gap-3">
             {[
-              { href: personal.github,           icon: <Code2 size={17} />, label: 'GitHub'   },
-              { href: personal.linkedin,          icon: <Link  size={17} />, label: 'LinkedIn' },
-              { href: `mailto:${personal.email}`, icon: <Mail  size={17} />, label: 'Email'    },
+              { href: personal.github,           icon: <FaGithub    size={16} />, label: 'GitHub'   },
+              { href: personal.linkedin,          icon: <FaLinkedinIn size={15} />, label: 'LinkedIn' },
+              { href: `mailto:${personal.email}`, icon: <Mail        size={17} />, label: 'Email'    },
             ].map(({ href, icon, label }, i) => (
               <a
                 key={label}
@@ -226,9 +226,9 @@ export default function LeftPanel() {
             ))}
           </div>
 
-          {/* Resume download */}
+          {/* Resume download — same RESUME_PATH constant as Navbar.jsx */}
           <a
-            href="/Mohammed_Shanid_T_FlowCV_Resume_2026-06-11.pdf"
+            href={RESUME_PATH}
             download
             className="lp-resume inline-flex items-center gap-2 text-xs font-mono border rounded-lg px-3 py-2 w-fit"
             style={{
@@ -240,7 +240,7 @@ export default function LeftPanel() {
             }}
           >
             <Download size={12} />
-            Download Resume
+            Download CV
           </a>
 
         </div>

@@ -1,8 +1,10 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
 import { personal } from '../../data'
-import { Menu, X, Code2, Link, Download } from 'lucide-react'
+import { Menu, X, Download } from 'lucide-react'
+import { FaGithub, FaLinkedinIn } from 'react-icons/fa'
 
-const sections = [
+export const NAV_ITEMS = [
   { id: 'about',      label: 'About',      num: '01' },
   { id: 'experience', label: 'Experience', num: '02' },
   { id: 'projects',   label: 'Projects',   num: '03' },
@@ -10,39 +12,63 @@ const sections = [
   { id: 'contact',    label: 'Contact',    num: '05' },
 ]
 
+// NOTE: keep this filename in sync with the resume `href` in Hero.jsx
+// and Contact.jsx — all three should point to the same physical file.
+// Exported so LeftPanel.jsx (and anywhere else) can import the same
+// constant instead of hardcoding the filename a second time.
+export const RESUME_PATH = '/Mohammed-Shanid-MERN-Developer-Resume.pdf'
+
 export default function Navbar() {
   const [open,     setOpen]     = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [progress, setProgress] = useState(0)
   const [active,   setActive]   = useState('')
 
-  /* scroll progress + blur trigger */
+  /* scroll progress + blur trigger — throttled via requestAnimationFrame
+     so it runs at most once per paint instead of on every scroll event
+     (which can fire hundreds of times per second). */
   useEffect(() => {
-    const fn = () => {
-      const scrolled = window.scrollY
-      const total    = document.body.scrollHeight - window.innerHeight
-      setScrolled(scrolled > 20)
-      setProgress(total > 0 ? (scrolled / total) * 100 : 0)
+    let ticking = false
+    const update = () => {
+      const scrollY = window.scrollY
+      const total   = document.body.scrollHeight - window.innerHeight
+      setScrolled(scrollY > 20)
+      setProgress(total > 0 ? (scrollY / total) * 100 : 0)
+      ticking = false
     }
-    window.addEventListener('scroll', fn, { passive: true })
-    fn()
-    return () => window.removeEventListener('scroll', fn)
+    const onScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(update)
+        ticking = true
+      }
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    update()
+    return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  /* active section */
+  /* active section — IntersectionObserver instead of a scroll-driven
+     getBoundingClientRect() loop. The browser handles the intersection
+     math off the main thread instead of us recalculating on every
+     scroll tick, so this is both cheaper and simpler. rootMargin trims
+     the viewport to a thin band ~45% from the top, matching the old
+     "el.top <= 45% of viewport height" trigger point. */
   useEffect(() => {
-    const ids = sections.map(s => s.id)
-    const fn = () => {
-      let cur = ''
-      for (const id of ids) {
-        const el = document.getElementById(id)
-        if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.45) cur = id
-      }
-      setActive(cur)
-    }
-    window.addEventListener('scroll', fn, { passive: true })
-    fn()
-    return () => window.removeEventListener('scroll', fn)
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActive(entry.target.id)
+        })
+      },
+      { rootMargin: '-45% 0px -50% 0px', threshold: 0 }
+    )
+
+    const els = NAV_ITEMS
+      .map(({ id }) => document.getElementById(id))
+      .filter(Boolean)
+
+    els.forEach((el) => observer.observe(el))
+    return () => observer.disconnect()
   }, [])
 
   /* lock body scroll when mobile menu open */
@@ -51,12 +77,12 @@ export default function Navbar() {
     return () => { document.body.style.overflow = '' }
   }, [open])
 
-  const go = (id) => {
+  const go = useCallback((id) => {
     setOpen(false)
     const el = document.getElementById(id)
     if (!el) return
     window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 72, behavior: 'smooth' })
-  }
+  }, [])
 
   return (
     <>
@@ -84,15 +110,6 @@ export default function Navbar() {
         }
         .nav-link:hover::after,
         .nav-link.active::after { width: 100%; }
-
-        /* ── mobile menu slide ── */
-        .mobile-menu {
-          animation: slideDown 0.25s ease forwards;
-        }
-        @keyframes slideDown {
-          from { opacity: 0; transform: translateY(-8px); }
-          to   { opacity: 1; transform: none; }
-        }
 
         /* ── mobile nav item ── */
         .mob-item {
@@ -144,16 +161,17 @@ export default function Navbar() {
             style={{ color: 'var(--white-ish)' }}
           >
             <span style={{ color: 'var(--teal)' }}>{'<'}</span>
-            Shanid
+            Shanid.dev
             <span style={{ color: 'var(--teal)' }}>{'/>'}</span>
           </button>
 
           {/* Desktop nav — md only (lg uses LeftPanel) */}
           <nav className="hidden md:flex lg:hidden items-center gap-7">
-            {sections.map(({ id, label }) => (
+            {NAV_ITEMS.map(({ id, label }) => (
               <button
                 key={id}
                 onClick={() => go(id)}
+                aria-current={active === id ? 'page' : undefined}
                 className={`nav-link text-xs font-mono tracking-wider uppercase ${active === id ? 'active' : ''}`}
                 style={{ color: active === id ? 'var(--white-ish)' : 'var(--slate)' }}
               >
@@ -171,7 +189,7 @@ export default function Navbar() {
               style={{ color: 'var(--slate)' }}
               aria-label="GitHub"
             >
-              <Code2 size={18} />
+              <FaGithub size={18} />
             </a>
             <a
               href={personal.linkedin}
@@ -180,7 +198,7 @@ export default function Navbar() {
               style={{ color: 'var(--slate)' }}
               aria-label="LinkedIn"
             >
-              <Link size={18} />
+              <FaLinkedinIn size={17} />
             </a>
 
             {/* divider */}
@@ -191,7 +209,7 @@ export default function Navbar() {
               className="hire-btn px-4 py-1.5 rounded-lg border text-xs font-mono font-semibold"
               style={{ borderColor: 'rgba(100,255,218,0.3)', color: 'var(--teal)', background: 'transparent' }}
             >
-              Hire Me
+              Let's Connect
             </a>
           </div>
 
@@ -200,6 +218,7 @@ export default function Navbar() {
             className="md:hidden w-9 h-9 rounded-lg border flex items-center justify-center nav-icon"
             onClick={() => setOpen(o => !o)}
             aria-label="Toggle menu"
+            aria-expanded={open}
             style={{
               color:       'var(--slate)',
               borderColor: open ? 'rgba(100,255,218,0.3)' : 'rgba(255,255,255,0.08)',
@@ -211,80 +230,87 @@ export default function Navbar() {
           </button>
         </div>
 
-        {/* ── Mobile menu ── */}
-        {open && (
-          <div
-            className="mobile-menu md:hidden flex flex-col"
-            style={{
-              background:   'var(--navy-light)',
-              borderBottom: '1px solid rgba(255,255,255,0.07)',
-            }}
-          >
-            {/* Nav links */}
-            <div className="px-6 pt-5 pb-4 flex flex-col gap-1">
-              {sections.map(({ id, label, num }) => (
-                <button
-                  key={id}
-                  onClick={() => go(id)}
-                  className={`mob-item flex items-center gap-3 py-2.5 text-left`}
-                  style={{ color: active === id ? 'var(--teal)' : 'var(--slate-light)' }}
-                >
-                  <span
-                    className="font-mono text-xs"
-                    style={{ color: active === id ? 'var(--teal)' : 'rgba(255,255,255,0.2)' }}
-                  >
-                    {num}
-                  </span>
-                  <span className="text-sm font-semibold">{label}</span>
-                  {active === id && (
-                    <span
-                      className="ml-auto w-1.5 h-1.5 rounded-full"
-                      style={{ background: 'var(--teal)' }}
-                    />
-                  )}
-                </button>
-              ))}
-            </div>
-
-            {/* Bottom row */}
-            <div
-              className="px-6 py-4 flex items-center justify-between"
-              style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}
+        {/* ── Mobile menu — Framer Motion, consistent with the rest of the app ── */}
+        <AnimatePresence>
+          {open && (
+            <motion.div
+              className="md:hidden flex flex-col overflow-hidden"
+              style={{
+                background:   'var(--navy-light)',
+                borderBottom: '1px solid rgba(255,255,255,0.07)',
+              }}
+              initial={{ opacity: 0, y: -8, height: 0 }}
+              animate={{ opacity: 1, y: 0, height: 'auto' }}
+              exit={{ opacity: 0, y: -8, height: 0 }}
+              transition={{ duration: 0.25, ease: [0.25, 0.46, 0.45, 0.94] }}
             >
-              {/* Socials */}
-              <div className="flex items-center gap-3">
-                <a
-                  href={personal.github} target="_blank" rel="noreferrer"
-                  className="nav-icon w-9 h-9 rounded-lg border flex items-center justify-center"
-                  style={{ color: 'var(--slate)', borderColor: 'rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.03)' }}
-                  aria-label="GitHub"
-                >
-                  <Code2 size={16} />
-                </a>
-                <a
-                  href={personal.linkedin} target="_blank" rel="noreferrer"
-                  className="nav-icon w-9 h-9 rounded-lg border flex items-center justify-center"
-                  style={{ color: 'var(--slate)', borderColor: 'rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.03)' }}
-                  aria-label="LinkedIn"
-                >
-                  <Link size={16} />
-                </a>
+              {/* Nav links */}
+              <div className="px-6 pt-5 pb-4 flex flex-col gap-1">
+                {NAV_ITEMS.map(({ id, label, num }) => (
+                  <button
+                    key={id}
+                    onClick={() => go(id)}
+                    aria-current={active === id ? 'page' : undefined}
+                    className="mob-item flex items-center gap-3 py-2.5 text-left"
+                    style={{ color: active === id ? 'var(--teal)' : 'var(--slate-light)' }}
+                  >
+                    <span
+                      className="font-mono text-xs"
+                      style={{ color: active === id ? 'var(--teal)' : 'rgba(255,255,255,0.2)' }}
+                    >
+                      {num}
+                    </span>
+                    <span className="text-sm font-semibold">{label}</span>
+                    {active === id && (
+                      <span
+                        className="ml-auto w-1.5 h-1.5 rounded-full"
+                        style={{ background: 'var(--teal)' }}
+                      />
+                    )}
+                  </button>
+                ))}
               </div>
 
-              {/* Resume download */}
-              <a
-                href="/Mohammed_Shanid_T_FlowCV_Resume_2026-06-11.pdf"
-                download
-                onClick={() => setOpen(false)}
-                className="hire-btn flex items-center gap-2 px-4 py-2 rounded-lg border text-xs font-mono"
-                style={{ borderColor: 'rgba(100,255,218,0.25)', color: 'var(--teal)', background: 'transparent' }}
+              {/* Bottom row */}
+              <div
+                className="px-6 py-4 flex items-center justify-between"
+                style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}
               >
-                <Download size={13} />
-                Resume
-              </a>
-            </div>
-          </div>
-        )}
+                {/* Socials */}
+                <div className="flex items-center gap-3">
+                  <a
+                    href={personal.github} target="_blank" rel="noreferrer"
+                    className="nav-icon w-9 h-9 rounded-lg border flex items-center justify-center"
+                    style={{ color: 'var(--slate)', borderColor: 'rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.03)' }}
+                    aria-label="GitHub"
+                  >
+                    <FaGithub size={16} />
+                  </a>
+                  <a
+                    href={personal.linkedin} target="_blank" rel="noreferrer"
+                    className="nav-icon w-9 h-9 rounded-lg border flex items-center justify-center"
+                    style={{ color: 'var(--slate)', borderColor: 'rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.03)' }}
+                    aria-label="LinkedIn"
+                  >
+                    <FaLinkedinIn size={15} />
+                  </a>
+                </div>
+
+                {/* Resume download */}
+                <a
+                  href={RESUME_PATH}
+                  download
+                  onClick={() => setOpen(false)}
+                  className="hire-btn flex items-center gap-2 px-4 py-2 rounded-lg border text-xs font-mono"
+                  style={{ borderColor: 'rgba(100,255,218,0.25)', color: 'var(--teal)', background: 'transparent' }}
+                >
+                  <Download size={13} />
+                  Download CV
+                </a>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </header>
     </>
   )

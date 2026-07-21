@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import SectionHeading from '../components/ui/SectionHeading'
-import { ExternalLink, Code2, Star, Users } from 'lucide-react'
+import { ExternalLink, Code2, Star, Users, Layers } from 'lucide-react'
 
 const projects = [
   {
     name: 'Spring Rose Flower',
     tagline: 'Client Project',
+    featured: true,
     client: true,
     description:
-      'Production MERN e-commerce platform built for a flower shop client. Features Stripe payment with webhook handling, full order lifecycle management, admin dashboard, multi-channel notifications, and Lighthouse scores of 100 SEO / 96 Performance.',
+      'Production MERN e-commerce platform built for a flower shop client. Features Stripe payment integration with webhook handling for successful and failed transactions, full order lifecycle management, comprehensive admin dashboard for products, orders, users, refunds, and blogs, multi-channel notifications, and Lighthouse scores of 100 SEO / 96 Performance.',
     screenshot: new URL('../assets/springroseflower.png', import.meta.url).href,
     live: 'https://www.springroseflower.com/',
     github: 'https://github.com/mohammedshanid',
@@ -19,10 +20,11 @@ const projects = [
   {
     name: 'Naavika Hearing',
     tagline: 'Client Project · Collaborated',
+    featured: true,
     client: true,
     collab: true,
     description:
-      'Hearing care clinic website for a specialist doctor — built in collaboration with a friend. I contributed UI design, backend API integrations, and handled the full deployment pipeline. Features specialist doctor profiles, appointment booking, and hearing service listings.',
+      'Hearing care clinic website for a specialist doctor. I contributed UI design, built backend APIs for appointment booking and enquiry management, handled admin content management, and owned the full deployment pipeline. Features specialist profiles, service listings, and a streamlined patient contact flow.',
     screenshot: new URL('../assets/naavika.png', import.meta.url).href,
     live: 'https://naavikahearing.com/',
     github: 'https://github.com/mohammedshanid',
@@ -33,8 +35,9 @@ const projects = [
   {
     name: 'FitAura',
     tagline: 'Personal Project',
+    featured: true,
     description:
-      'MERN fitness platform with mood-based workout recommendations, goal tracking, nutrition planning, hydration reminders, and a full analytics dashboard. Built with JWT auth and role-based access control.',
+      'MERN fitness platform with JWT authentication, role-based access control, mood-based workout recommendations, goal tracking, nutrition planning, and hydration reminders. Includes a full analytics dashboard built with MongoDB aggregation pipelines and Recharts for real-time performance insights.',
     screenshot: new URL('../assets/fitaura.png', import.meta.url).href,
     live: 'https://fit-aura-pied.vercel.app/',
     github: 'https://github.com/mohammedshanid',
@@ -46,7 +49,7 @@ const projects = [
     name: 'StoreSync',
     tagline: 'Personal Project',
     description:
-      'Full-stack inventory management system with real-time stock tracking, multi-store support, role-based access for managers and staff, and detailed sales reporting.',
+      'Full-stack inventory management system with real-time stock tracking, low-stock alerts, inventory CRUD operations, multi-store support, role-based access for managers and staff, and detailed sales analytics and reporting dashboard.',
     screenshot: new URL('../assets/storesync.png', import.meta.url).href,
     live: 'https://store-sync-xi.vercel.app/',
     github: 'https://github.com/mohammedshanid',
@@ -58,7 +61,7 @@ const projects = [
     name: 'EduTrack',
     tagline: 'Personal Project',
     description:
-      'Student progress & learning management system where teachers track curriculum activity, attendance percentage, subject-wise results, and upcoming schedules. Each student can view their own academic overview in real time.',
+      'Learning management system with role-based access for teachers and students. Teachers manage curriculum activity, attendance tracking, subject-wise performance analytics, and upcoming schedules. Students view their academic overview and progress in real time.',
     screenshot: new URL('../assets/edutrack.png', import.meta.url).href,
     live: 'https://edu-track-drab.vercel.app/',
     github: 'https://github.com/mohammedshanid',
@@ -70,7 +73,7 @@ const projects = [
     name: 'SkillTracker',
     tagline: 'Personal Project',
     description:
-      'Daily skill development tracker — add coding, reading, or any skill with a start and end date, set daily reminders, and watch a progress grid fill up as you log study sessions. Keeps you accountable every day.',
+      'Daily skill development tracker — add any skill with a start and end date, set daily reminders, and watch a progress grid fill up as you log study sessions. Keeps you accountable with streaks and visual progress feedback.',
     screenshot: new URL('../assets/skilltracker.png', import.meta.url).href,
     live: 'https://skill-tracker-8xi8hrypo-shanids-projects-1ae91477.vercel.app/',
     github: 'https://github.com/mohammedshanid',
@@ -78,45 +81,44 @@ const projects = [
     stats: [],
     period: 'Jun 2025',
   },
+]
+
+const foundationProjects = [
   {
     name: 'ChanRecipes',
-    tagline: 'Personal Project · The Odin Project',
+    tagline: 'The Odin Project',
     description:
-      'Multi-page recipe website originally built as an Odin Project exercise, then fully redesigned in June 2025. Features dynamic recipe rendering via URL parameters, JavaScript DOM manipulation, card hover animations, page fade-in transitions, and slide-in section effects — all in pure CSS.',
+      'Multi-page recipe website redesigned in June 2025. Dynamic recipe rendering via URL parameters, JavaScript DOM manipulation, card hover animations, page fade-in transitions, and slide-in section effects — all in pure CSS.',
     screenshot: new URL('../assets/chanrecipes.png', import.meta.url).href,
     live: 'https://mohammedshanid8428.github.io/Chan-recipes/',
     github: 'https://github.com/mohammedShanid8428/Chan-recipes',
     tech: ['HTML5', 'CSS3', 'JavaScript', 'CSS Animations'],
-    stats: [],
     period: 'Jan → Jun 2025',
   },
   {
     name: 'Rock Paper Scissors',
-    tagline: 'Personal Project · Luminar Internship',
+    tagline: 'Luminar Internship',
     description:
-      'Given as an internship challenge at Luminar, I took it beyond the brief — first to 5 wins, real-time round feedback, coloured border indicators, animated game-over popup, and a full UI redesign in June 2025. Maximum-level JS fundamentals practised.',
+      'Internship challenge taken beyond the brief — first to 5 wins, real-time round feedback, coloured border indicators, animated game-over popup, and a full UI redesign. JavaScript fundamentals practised at maximum depth.',
     screenshot: new URL('../assets/rockpapperscissor.png', import.meta.url).href,
     live: 'https://mohammedshanid8428.github.io/Rock-Paper-Scissor/',
     github: 'https://github.com/mohammedShanid8428/Rock-Paper-Scissor',
     tech: ['HTML5', 'CSS3', 'JavaScript'],
-    stats: [],
     period: 'Apr → Jun 2025',
   },
   {
     name: 'Calculator',
-    tagline: 'Personal Project · Luminar Internship',
+    tagline: 'Luminar Internship',
     description:
-      'Internship task from Luminar — I challenged myself to go beyond a basic calculator. Built with multi-level UI, clean button design, history tracking, and keyboard support. Focused on doing something different and polished, not just functional.',
+      'Beyond a basic calculator — multi-level UI, clean button design, history tracking, and full keyboard support. Focused on doing something polished and different, not just functional.',
     screenshot: new URL('../assets/calculater.png', import.meta.url).href,
     live: 'https://calculator-cyan-eight-92.vercel.app/',
     github: 'https://github.com/mohammedshanid',
     tech: ['React', 'Tailwind', 'CSS Animations'],
-    stats: [],
     period: '2024',
   },
 ]
 
-/* ─── reveal hook: returns [ref, visible] ─── */
 function useReveal(threshold = 0.06) {
   const ref = useRef(null)
   const [visible, setVisible] = useState(false)
@@ -125,10 +127,7 @@ function useReveal(threshold = 0.06) {
     if (!el) return
     const obs = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true)
-          obs.disconnect()
-        }
+        if (entry.isIntersecting) { setVisible(true); obs.disconnect() }
       },
       { threshold }
     )
@@ -144,7 +143,6 @@ export default function Projects() {
   return (
     <section id="projects" ref={sectionRef} className="py-24 px-6">
       <style>{`
-        /* ── row hover ── */
         .proj-item {
           border-radius: 10px;
           transition: background 0.22s ease;
@@ -154,9 +152,11 @@ export default function Projects() {
         .proj-item:hover .proj-thumb img  { transform: scale(1.06); }
         .proj-item:hover .proj-name       { color: var(--teal) !important; }
 
-        /* ── thumbnail ── */
+        /* thumbnail sizing now handled by Tailwind classes on the element
+           (w-full h-40 on mobile, sm:w-[140px] sm:h-[90px] from sm up) —
+           this block only keeps the visual styling */
         .proj-thumb {
-          flex-shrink: 0; width: 140px; height: 90px;
+          display: block;
           border-radius: 7px; overflow: hidden;
           border: 1px solid rgba(255,255,255,0.08);
           background: var(--navy-light);
@@ -169,15 +169,12 @@ export default function Projects() {
           transition: transform 0.45s ease;
         }
 
-        /* ── link icon ── */
         .row-link { transition: color 0.18s ease, transform 0.18s ease; }
         .row-link:hover { color: var(--teal) !important; transform: translateY(-2px); }
 
-        /* ── tech pill ── */
         .tech-pill { transition: border-color 0.18s ease, color 0.18s ease; }
         .tech-pill:hover { border-color: var(--teal-border) !important; color: var(--teal) !important; }
 
-        /* ── collab badge ── */
         .collab-badge {
           display: inline-flex; align-items: center; gap: 3px;
           font-size: 10px; font-family: monospace;
@@ -187,20 +184,36 @@ export default function Projects() {
           color: #82aaff;
         }
 
-        /* ── divider ── */
-        .proj-divider { height: 1px; background: rgba(255,255,255,0.05); margin: 0 8px; }
+        .featured-badge {
+          display: inline-flex; align-items: center; gap: 3px;
+          font-size: 10px; font-family: monospace;
+          padding: 1px 6px; border-radius: 4px;
+          background: rgba(100,255,218,0.08);
+          border: 1px solid rgba(100,255,218,0.2);
+          color: var(--teal);
+        }
 
-        /* ── proj-name transition ── */
+        .proj-divider { height: 1px; background: rgba(255,255,255,0.05); margin: 0 8px; }
         .proj-name { transition: color 0.2s ease; }
 
-        @media (max-width: 480px) {
-          .proj-thumb { width: 88px; height: 58px; }
+        .foundations-label {
+          display: flex; align-items: center; gap: 10px;
+          margin: 32px 8px 16px;
+        }
+        .foundations-label::before,
+        .foundations-label::after {
+          content: ''; flex: 1; height: 1px;
+          background: rgba(255,255,255,0.06);
+        }
+
+        @media (max-width: 640px) {
+          .proj-item { padding-left: 4px !important; padding-right: 4px !important; }
         }
       `}</style>
 
       <div className="max-w-3xl mx-auto">
 
-        {/* ── Heading ── */}
+        {/* Heading */}
         <div
           style={{
             opacity:    visible ? 1 : 0,
@@ -215,7 +228,7 @@ export default function Projects() {
           />
         </div>
 
-        {/* ── Project rows ── */}
+        {/* Main projects */}
         <div>
           {projects.map((project, i) => (
             <div key={project.name}>
@@ -234,21 +247,65 @@ export default function Projects() {
           ))}
         </div>
 
+        {/* Frontend Foundations separator */}
+        <div
+          className="foundations-label"
+          style={{
+            opacity:    visible ? 1 : 0,
+            transition: `opacity 0.5s ease ${0.1 + projects.length * 0.06}s`,
+          }}
+        >
+          <span
+            className="flex items-center gap-2 font-mono text-xs px-3 py-1 rounded-full border"
+            style={{
+              color:        'var(--slate-dark)',
+              borderColor:  'rgba(255,255,255,0.08)',
+              background:   'var(--navy-light)',
+              whiteSpace:   'nowrap',
+            }}
+          >
+            <Layers size={11} aria-hidden="true" />
+            Frontend Foundations
+          </span>
+        </div>
+
+        {/* Foundation projects */}
+        <div>
+          {foundationProjects.map((project, i) => (
+            <div key={project.name}>
+              <div
+                className="proj-item"
+                style={{
+                  opacity:    visible ? 1 : 0,
+                  transform:  visible ? 'translateY(0)' : 'translateY(20px)',
+                  transition: `opacity 0.5s ease ${0.1 + (projects.length + i) * 0.06}s, transform 0.5s ease ${0.1 + (projects.length + i) * 0.06}s`,
+                }}
+              >
+                <ProjectRow project={project} foundation />
+              </div>
+              {i < foundationProjects.length - 1 && <div className="proj-divider" />}
+            </div>
+          ))}
+        </div>
+
       </div>
     </section>
   )
 }
 
-function ProjectRow({ project }) {
+function ProjectRow({ project, foundation }) {
   return (
-    <div className="flex gap-5 p-4">
+    <div
+      className="flex flex-col sm:flex-row gap-4 sm:gap-5 p-4"
+      style={{ opacity: foundation ? 0.75 : 1 }}
+    >
 
-      {/* ── Thumbnail ── */}
+      {/* Thumbnail — full width & taller on mobile, fixed small box from sm up */}
       <a
         href={project.live !== '#' ? project.live : undefined}
         target="_blank"
         rel="noreferrer"
-        className="proj-thumb"
+        className="proj-thumb w-full h-44 sm:w-[140px] sm:h-[90px] flex-shrink-0"
         tabIndex={project.live === '#' ? -1 : 0}
         aria-label={`Visit ${project.name}`}
       >
@@ -259,7 +316,7 @@ function ProjectRow({ project }) {
         />
       </a>
 
-      {/* ── Content ── */}
+      {/* Content */}
       <div className="flex-1 min-w-0 py-0.5">
 
         {/* eyebrow row */}
@@ -268,6 +325,9 @@ function ProjectRow({ project }) {
             <Star size={9} className="fill-current flex-shrink-0" />
             {project.tagline}
           </p>
+          {project.featured && (
+            <span className="featured-badge">Featured</span>
+          )}
           {project.collab && (
             <span className="collab-badge">
               <Users size={9} />
@@ -324,9 +384,9 @@ function ProjectRow({ project }) {
                 key={label}
                 className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-mono font-semibold border"
                 style={{
-                  background:   'rgba(100,255,218,0.08)',
-                  borderColor:  'rgba(100,255,218,0.2)',
-                  color:        'var(--teal)',
+                  background:  'rgba(100,255,218,0.08)',
+                  borderColor: 'rgba(100,255,218,0.2)',
+                  color:       'var(--teal)',
                 }}
               >
                 {value}
@@ -351,9 +411,9 @@ function ProjectRow({ project }) {
               key={t}
               className="tech-pill font-mono text-xs px-2 py-0.5 rounded border"
               style={{
-                background:   'var(--navy-light)',
-                borderColor:  'rgba(255,255,255,0.08)',
-                color:        'var(--slate-dark)',
+                background:  'var(--navy-light)',
+                borderColor: 'rgba(255,255,255,0.08)',
+                color:       'var(--slate-dark)',
               }}
             >
               {t}
