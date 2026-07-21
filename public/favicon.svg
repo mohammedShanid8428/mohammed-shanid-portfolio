@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0a192f"/>
+      <stop offset="100%" stop-color="#112240"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+
+  <!-- Teal accent border -->
+  <rect x="1.5" y="1.5" width="61" height="61" rx="13" fill="none" stroke="#64ffda" stroke-opacity="0.35" stroke-width="1.5"/>
+
+  <!-- MS monogram -->
+  <text
+    x="32"
+    y="34"
+    text-anchor="middle"
+    dominant-baseline="central"
+    font-family="'Geist Mono Variable', 'Fira Code', Consolas, monospace"
+    font-weight="700"
+    font-size="44"
+    fill="#64ffda"
+  >MS</text>
+
+  <!-- Small accent dot, like a cursor/prompt mark -->
+  <rect x="26" y="42" width="12" height="2" rx="1" fill="#64ffda" fill-opacity="0.55"/>
+</svg>

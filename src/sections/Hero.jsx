@@ -67,7 +67,7 @@ export default function Hero() {
   return (
     <section
       id="hero"
-      className="min-h-screen flex flex-col justify-center relative overflow-hidden px-4 sm:px-6 pt-24 pb-20"
+      className="min-h-screen flex flex-col justify-center relative overflow-hidden px-5 sm:px-6 pt-24 pb-20"
       style={{ background: 'var(--navy)' }}
     >
       <style>{`
@@ -258,28 +258,31 @@ export default function Hero() {
             animate="visible"
             className="lg:col-start-1 lg:row-start-2"
           >
-            {/* CTAs */}
-            <motion.div variants={itemVariants} className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 mb-8">
-              <motion.a
-                href={`mailto:${personal.email}`}
-                className="btn-primary w-full sm:w-auto text-center px-6 py-2.5 rounded-lg text-sm font-semibold"
-                style={{ background:'var(--teal)', color:'var(--navy)' }}
-                whileTap={{ scale: 0.97 }}
-              >
-                Get In Touch
-              </motion.a>
-              <motion.button
-                onClick={() => document.getElementById('projects')?.scrollIntoView({ behavior:'smooth' })}
-                className="btn-outline w-full sm:w-auto text-center px-6 py-2.5 rounded-lg border text-sm"
-                style={{ borderColor:'rgba(255,255,255,0.12)', color:'var(--slate-light)' }}
-                whileTap={{ scale: 0.97 }}
-              >
-                View Projects
-              </motion.button>
+            {/* CTAs — primary/outline buttons grouped together; download link
+                gets its own top margin on mobile so it doesn't crowd the row */}
+            <motion.div variants={itemVariants} className="flex flex-col gap-3 mb-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+              <div className="flex flex-col sm:flex-row gap-3">
+                <motion.a
+                  href={`mailto:${personal.email}`}
+                  className="btn-primary w-full sm:w-auto text-center px-6 py-2.5 rounded-lg text-sm font-semibold"
+                  style={{ background:'var(--teal)', color:'var(--navy)' }}
+                  whileTap={{ scale: 0.97 }}
+                >
+                  Get In Touch
+                </motion.a>
+                <motion.button
+                  onClick={() => document.getElementById('projects')?.scrollIntoView({ behavior:'smooth' })}
+                  className="btn-outline w-full sm:w-auto text-center px-6 py-2.5 rounded-lg border text-sm"
+                  style={{ borderColor:'rgba(255,255,255,0.12)', color:'var(--slate-light)' }}
+                  whileTap={{ scale: 0.97 }}
+                >
+                  View Projects
+                </motion.button>
+              </div>
               <a
                 href="/Mohammed_Shanid_T_FlowCV_Resume_2026-06-11.pdf"
                 download
-                className="flex items-center justify-center sm:justify-start gap-1.5 text-sm font-mono hero-social py-1"
+                className="mt-1 sm:mt-0 flex items-center justify-center sm:justify-start gap-1.5 text-sm font-mono hero-social py-1"
                 style={{ color:'var(--slate)' }}
               >
                 <Download size={13} />

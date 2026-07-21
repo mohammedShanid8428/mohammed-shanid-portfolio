@@ -90,7 +90,7 @@ export default function About() {
   ]
 
   return (
-    <section id="about" ref={sectionRef} className="py-24 px-6">
+    <section id="about" ref={sectionRef} className="py-16 sm:py-24 px-5 sm:px-6">
       <style>{`
         .stat-card {
           position: relative; overflow: hidden; cursor: default;

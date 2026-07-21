@@ -17,30 +17,48 @@ export default function LeftPanel() {
   /* active section tracker — IntersectionObserver instead of a scroll
      loop calling getBoundingClientRect() on every tick. Same rootMargin
      approach as Navbar.jsx so both stay in sync and highlight the same
-     section at the same scroll position. */
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) setActive(entry.target.id)
-        })
-      },
-      { rootMargin: '-40% 0px -55% 0px', threshold: 0 }
-    )
+     section at the same scroll position.
 
-    const els = NAV_ITEMS
-      .map(({ id }) => document.getElementById(id))
-      .filter(Boolean)
+     rootMargin widened from the original 5%-tall band to ~15% so short
+     sections (About, Skills) don't get scrolled past before the
+     observer catches them, and threshold now samples a few overlap
+     points instead of a single crossing instant. */
+useEffect(() => {
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) setActive(entry.target.id)
+      })
+    },
+    { rootMargin: '-15% 0px -70% 0px', threshold: [0, 0.1, 0.25] }
+  )
 
-    els.forEach((el) => observer.observe(el))
-    return () => observer.disconnect()
-  }, [])
+  const observedIds = new Set()
 
-  const scrollTo = (id) => {
-    const el = document.getElementById(id)
-    if (!el) return
-    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 80, behavior: 'smooth' })
+  const tryObserve = () => {
+    NAV_ITEMS.forEach(({ id }) => {
+      if (observedIds.has(id)) return
+      const el = document.getElementById(id)
+      if (el) {
+        observer.observe(el)
+        observedIds.add(id)
+      }
+    })
   }
+
+  tryObserve()
+
+  const mutationObserver = new MutationObserver(() => {
+    tryObserve()
+    if (observedIds.size === NAV_ITEMS.length) mutationObserver.disconnect()
+  })
+  mutationObserver.observe(document.body, { childList: true, subtree: true })
+
+  return () => {
+    observer.disconnect()
+    mutationObserver.disconnect()
+  }
+}, [])
 
   return (
     <>
@@ -206,8 +224,8 @@ export default function LeftPanel() {
               { href: personal.linkedin,          icon: <FaLinkedinIn size={15} />, label: 'LinkedIn' },
               { href: `mailto:${personal.email}`, icon: <Mail        size={17} />, label: 'Email'    },
             ].map(({ href, icon, label }, i) => (
-              <a
-                key={label}
+              
+              <a  key={label}
                 href={href}
                 target={href.startsWith('mailto') ? undefined : '_blank'}
                 rel="noreferrer"
@@ -227,8 +245,8 @@ export default function LeftPanel() {
           </div>
 
           {/* Resume download — same RESUME_PATH constant as Navbar.jsx */}
-          <a
-            href={RESUME_PATH}
+          
+          <a  href={RESUME_PATH}
             download
             className="lp-resume inline-flex items-center gap-2 text-xs font-mono border rounded-lg px-3 py-2 w-fit"
             style={{

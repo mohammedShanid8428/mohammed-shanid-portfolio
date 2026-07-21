@@ -50,40 +50,54 @@ export default function Navbar() {
   /* active section — IntersectionObserver instead of a scroll-driven
      getBoundingClientRect() loop. The browser handles the intersection
      math off the main thread instead of us recalculating on every
-     scroll tick, so this is both cheaper and simpler. rootMargin trims
-     the viewport to a thin band ~45% from the top, matching the old
-     "el.top <= 45% of viewport height" trigger point. */
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) setActive(entry.target.id)
-        })
-      },
-      { rootMargin: '-45% 0px -50% 0px', threshold: 0 }
-    )
+     scroll tick, so this is both cheaper and simpler.
 
-    const els = NAV_ITEMS
-      .map(({ id }) => document.getElementById(id))
-      .filter(Boolean)
+     rootMargin trims the viewport to a band roughly between 15% and
+     30% from the top (100% - 15% - 70%). Widened from the original
+     5%-tall band because short sections (About, Skills) could scroll
+     straight through a too-thin band on a fast scroll/trackpad flick
+     and never register as active. The threshold array makes the
+     observer sample overlap at a few points instead of only a single
+     crossing instant, which catches those fast scrolls reliably. */
+ useEffect(() => {
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) setActive(entry.target.id)
+      })
+    },
+    { rootMargin: '-15% 0px -70% 0px', threshold: [0, 0.1, 0.25] }
+  )
 
-    els.forEach((el) => observer.observe(el))
-    return () => observer.disconnect()
-  }, [])
+  const observedIds = new Set()
 
-  /* lock body scroll when mobile menu open */
-  useEffect(() => {
-    document.body.style.overflow = open ? 'hidden' : ''
-    return () => { document.body.style.overflow = '' }
-  }, [open])
+  const tryObserve = () => {
+    NAV_ITEMS.forEach(({ id }) => {
+      if (observedIds.has(id)) return
+      const el = document.getElementById(id)
+      if (el) {
+        observer.observe(el)
+        observedIds.add(id)
+      }
+    })
+  }
 
-  const go = useCallback((id) => {
-    setOpen(false)
-    const el = document.getElementById(id)
-    if (!el) return
-    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 72, behavior: 'smooth' })
-  }, [])
+  tryObserve() // catches About/Experience, already mounted
 
+  // Projects/Skills/Contact are lazy-loaded (see App.jsx Suspense) and
+  // don't exist in the DOM yet on first mount — watch for them to
+  // appear and attach the observer as soon as each one does.
+  const mutationObserver = new MutationObserver(() => {
+    tryObserve()
+    if (observedIds.size === NAV_ITEMS.length) mutationObserver.disconnect()
+  })
+  mutationObserver.observe(document.body, { childList: true, subtree: true })
+
+  return () => {
+    observer.disconnect()
+    mutationObserver.disconnect()
+  }
+}, [])
   return (
     <>
       <style>{`
@@ -182,8 +196,8 @@ export default function Navbar() {
 
           {/* Right side — desktop */}
           <div className="hidden md:flex items-center gap-4">
-            <a
-              href={personal.github}
+            
+             <a href={personal.github}
               target="_blank" rel="noreferrer"
               className="nav-icon"
               style={{ color: 'var(--slate)' }}
@@ -191,8 +205,8 @@ export default function Navbar() {
             >
               <FaGithub size={18} />
             </a>
-            <a
-              href={personal.linkedin}
+            
+             <a href={personal.linkedin}
               target="_blank" rel="noreferrer"
               className="nav-icon"
               style={{ color: 'var(--slate)' }}
@@ -204,8 +218,8 @@ export default function Navbar() {
             {/* divider */}
             <span style={{ width: 1, height: 16, background: 'rgba(255,255,255,0.1)', display: 'block' }} />
 
-            <a
-              href={`mailto:${personal.email}`}
+            
+             <a href={`mailto:${personal.email}`}
               className="hire-btn px-4 py-1.5 rounded-lg border text-xs font-mono font-semibold"
               style={{ borderColor: 'rgba(100,255,218,0.3)', color: 'var(--teal)', background: 'transparent' }}
             >
@@ -278,16 +292,16 @@ export default function Navbar() {
               >
                 {/* Socials */}
                 <div className="flex items-center gap-3">
-                  <a
-                    href={personal.github} target="_blank" rel="noreferrer"
+                  
+                  <a  href={personal.github} target="_blank" rel="noreferrer"
                     className="nav-icon w-9 h-9 rounded-lg border flex items-center justify-center"
                     style={{ color: 'var(--slate)', borderColor: 'rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.03)' }}
                     aria-label="GitHub"
                   >
                     <FaGithub size={16} />
                   </a>
-                  <a
-                    href={personal.linkedin} target="_blank" rel="noreferrer"
+                  
+                   <a href={personal.linkedin} target="_blank" rel="noreferrer"
                     className="nav-icon w-9 h-9 rounded-lg border flex items-center justify-center"
                     style={{ color: 'var(--slate)', borderColor: 'rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.03)' }}
                     aria-label="LinkedIn"
@@ -297,8 +311,8 @@ export default function Navbar() {
                 </div>
 
                 {/* Resume download */}
-                <a
-                  href={RESUME_PATH}
+                
+                 <a href={RESUME_PATH}
                   download
                   onClick={() => setOpen(false)}
                   className="hire-btn flex items-center gap-2 px-4 py-2 rounded-lg border text-xs font-mono"
