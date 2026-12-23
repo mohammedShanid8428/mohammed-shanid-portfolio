@@ -8,7 +8,7 @@ export const personal = {
   city: 'Deira, Dubai, UAE',
   availability: 'Available to join immediately',
   location: 'Deira, Dubai, UAE · Available to Join Immediately',
-  resume: '/Mohammed_Shanid_T_FlowCV_Resume_2026-12-22_7.pdf',
+  resume: '/Mohammed_Shanid_T_Resume.pdf',
   email: 'mohammedshanidt842@gmail.com',
   phone: '+971 54 286 1303',
   github: 'https://github.com/mohammedShanid8428',
